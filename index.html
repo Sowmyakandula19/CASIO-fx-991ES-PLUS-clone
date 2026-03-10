@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casio fx-991ES PLUS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<button class="theme-btn" id="themeBtn">☀ LIGHT</button>
+
+<!-- Animated background -->
+<div class="bg-canvas" id="bgCanvas"></div>
+
+<!-- Mode modals -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- Calculator -->
+<div class="calculator" id="calc">
+
+  <div class="branding">
+    <div class="brand-casio">CASIO</div>
+    <div class="brand-model">fx-991ES PLUS</div>
+    <div class="brand-vpam">Natural-V.P.A.M.</div>
+  </div>
+
+  <!-- Display -->
+  <div class="display-wrapper">
+    <div class="mode-menu" id="modeMenu">
+      <div class="mode-menu-title">— SELECT MODE —</div>
+      <div class="mode-menu-items">
+        <div class="mode-item" onclick="selectMode(1,'COMP')">1: COMP</div>
+        <div class="mode-item" onclick="selectMode(2,'CMPLX')">2: CMPLX</div>
+        <div class="mode-item" onclick="selectMode(3,'BASE-N')">3: BASE-N</div>
+        <div class="mode-item" onclick="selectMode(4,'STAT')">4: STAT</div>
+        <div class="mode-item" onclick="selectMode(5,'TABLE')">5: TABLE</div>
+        <div class="mode-item" onclick="selectMode(6,'EQN')">6: EQN</div>
+        <div class="mode-item" onclick="selectMode(7,'MATRIX')">7: MATRIX</div>
+        <div class="mode-item" onclick="selectMode(8,'VECTOR')">8: VECTOR</div>
+      </div>
+    </div>
+    <div class="display-header">
+      <div class="mode-indicator" id="modeIndicator">COMP</div>
+      <div class="shift-alpha-indicators">
+        <div class="indicator shift" id="shiftInd">S</div>
+        <div class="indicator alpha" id="alphaInd">A</div>
+      </div>
+    </div>
+    <div class="display-input" id="dispInput"></div>
+    <div class="display-result" id="dispResult">0</div>
+  </div>
+
+  <!-- History -->
+  <button class="history-toggle" id="histToggle" onclick="toggleHistory()">▼ HISTORY</button>
+  <div class="history-panel" id="histPanel"></div>
+
+  <!-- Button grid -->
+  <div class="btn-grid" id="btnGrid">
+    <!-- Row 1: SHIFT | ALPHA | D-PAD (◄▲▼►) | MODE | ON -->
+    <div class="btn-row" style="align-items:center;">
+      <button class="btn btn-shift" onclick="pressShift()" style="flex:1.1">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">SHIFT</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-alpha-key" onclick="pressAlpha()" style="flex:1.1">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">ALPHA</div><div class="lbl-alpha"></div></div>
+      </button>
+
+      <!-- D-PAD cluster -->
+      <div class="dpad" style="flex:1.6">
+        <button class="dpad-btn dpad-up" onclick="pressUp()">▲</button>
+        <button class="dpad-btn dpad-left" onclick="pressLeft()">◄</button>
+        <div class="dpad-center"></div>
+        <button class="dpad-btn dpad-right" onclick="pressRight()">►</button>
+        <button class="dpad-btn dpad-down" onclick="pressDown()">▼</button>
+      </div>
+
+      <button class="btn btn-mode-key" onclick="pressMode()" style="flex:1.1">
+        <div class="btn-labels"><div class="lbl-shift">SETUP</div><div class="lbl-main">MODE</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-on" onclick="pressOn()" style="flex:0.9">
+        <div class="btn-labels"><div class="lbl-shift">OFF</div><div class="lbl-main">ON</div><div class="lbl-alpha"></div></div>
+      </button>
+    </div>
+
+    <!-- Row 2: CALC | ∫ | ×10ˣ | log | ln -->
+    <div class="btn-row">
+      <button class="btn btn-func" data-normal="CALC" data-shift="∫dx" data-alpha="≠" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">∫dx</div><div class="lbl-main">CALC</div><div class="lbl-alpha">≠</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="∫" data-shift="d/dx" data-alpha="=" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">d/dx</div><div class="lbl-main">∫□</div><div class="lbl-alpha">=</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="x10^" data-shift="π" data-alpha="e" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">π</div><div class="lbl-main">×10ˣ</div><div class="lbl-alpha">e</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="log(" data-shift="10^" data-alpha="B" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">10ˣ</div><div class="lbl-main">log</div><div class="lbl-alpha">B</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="ln(" data-shift="e^" data-alpha="C" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">eˣ</div><div class="lbl-main">ln</div><div class="lbl-alpha">C</div></div>
+      </button>
+    </div>
+
+    <!-- Row 3: (-) | hyp | sin | cos | tan -->
+    <div class="btn-row">
+      <button class="btn btn-func" data-normal="(-)" data-shift="r∠A" data-alpha="r₁" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">r∠A</div><div class="lbl-main">(−)</div><div class="lbl-alpha">r₁</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="hyp" data-shift="○○○" data-alpha="B" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">○○○</div><div class="lbl-main">hyp</div><div class="lbl-alpha">B</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="sin(" data-shift="sin⁻¹(" data-alpha="D" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">sin⁻¹</div><div class="lbl-main">sin</div><div class="lbl-alpha">D</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="cos(" data-shift="cos⁻¹(" data-alpha="E" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">cos⁻¹</div><div class="lbl-main">cos</div><div class="lbl-alpha">E</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="tan(" data-shift="tan⁻¹(" data-alpha="F" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">tan⁻¹</div><div class="lbl-main">tan</div><div class="lbl-alpha">F</div></div>
+      </button>
+    </div>
+
+    <!-- Row 4: RCL | ENG | ( | ) | S⇔D -->
+    <div class="btn-row">
+      <button class="btn btn-func" data-normal="MR" data-shift="STO" onclick="pressMR()">
+        <div class="btn-labels"><div class="lbl-shift">STO</div><div class="lbl-main">RCL</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-func" data-normal="ENG" data-shift="←" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">←</div><div class="lbl-main">ENG</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-func" data-normal="(" data-shift="," data-alpha="%" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">,</div><div class="lbl-main">(</div><div class="lbl-alpha">%</div></div>
+      </button>
+      <button class="btn btn-func" data-normal=")" data-shift=";" data-alpha="X" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">;</div><div class="lbl-main">)</div><div class="lbl-alpha">X</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="S⇔D" onclick="pressStoD()">
+        <div class="btn-labels"><div class="lbl-shift">a⅔b</div><div class="lbl-main">S⇔D</div><div class="lbl-alpha">M</div></div>
+      </button>
+    </div>
+
+    <!-- Row 5: √ | x² | xʸ | x⁻¹ | log□□ -->
+    <div class="btn-row">
+      <button class="btn btn-func" data-normal="√(" data-shift="∛(" data-alpha="I" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">∛</div><div class="lbl-main">√</div><div class="lbl-alpha">I</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="x²" data-shift="x³" data-alpha="J" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">x³</div><div class="lbl-main">x²</div><div class="lbl-alpha">J</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="^" data-shift="x√" data-alpha="K" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">x√</div><div class="lbl-main">xʸ</div><div class="lbl-alpha">K</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="x^-1" data-shift="x!" data-alpha="L" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">x!</div><div class="lbl-main">x⁻¹</div><div class="lbl-alpha">L</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="log(" data-shift="10^" data-alpha="N" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">10ˣ</div><div class="lbl-main">log□</div><div class="lbl-alpha">N</div></div>
+      </button>
+    </div>
+
+    <!-- Row 6: 7, 8, 9, DEL(green), AC(lime) -->
+    <div class="btn-row">
+      <button class="btn btn-num" data-normal="7" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">CONST</div><div class="lbl-main">7</div><div class="lbl-alpha">A</div></div>
+      </button>
+      <button class="btn btn-num" data-normal="8" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">CONV</div><div class="lbl-main">8</div><div class="lbl-alpha">B</div></div>
+      </button>
+      <button class="btn btn-num" data-normal="9" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">CLR</div><div class="lbl-main">9</div><div class="lbl-alpha">C</div></div>
+      </button>
+      <button class="btn btn-del" data-normal="DEL" data-shift="INS" onclick="pressDel()">
+        <div class="btn-labels"><div class="lbl-shift">INS</div><div class="lbl-main">DEL</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-ac" onclick="pressAC()">
+        <div class="btn-labels"><div class="lbl-shift">OFF</div><div class="lbl-main">AC</div><div class="lbl-alpha"></div></div>
+      </button>
+    </div>
+
+    <!-- Row 7 -->
+    <div class="btn-row">
+      <button class="btn btn-num" data-normal="4" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">4</div><div class="lbl-alpha">D</div></div>
+      </button>
+      <button class="btn btn-num" data-normal="5" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">5</div><div class="lbl-alpha">E</div></div>
+      </button>
+      <button class="btn btn-num" data-normal="6" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">6</div><div class="lbl-alpha">F</div></div>
+      </button>
+      <button class="btn btn-op" data-normal="×" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">×</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-op" data-normal="÷" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">÷</div><div class="lbl-alpha"></div></div>
+      </button>
+    </div>
+
+    <!-- Row 8 -->
+    <div class="btn-row">
+      <button class="btn btn-num" data-normal="1" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">1</div><div class="lbl-alpha">X</div></div>
+      </button>
+      <button class="btn btn-num" data-normal="2" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">2</div><div class="lbl-alpha">Y</div></div>
+      </button>
+      <button class="btn btn-num" data-normal="3" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">3</div><div class="lbl-alpha">Z</div></div>
+      </button>
+      <button class="btn btn-op" data-normal="+" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">+</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-op" data-normal="-" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">−</div><div class="lbl-alpha"></div></div>
+      </button>
+    </div>
+
+    <!-- Row 9: 0, dot, x10x, Ans, = -->
+    <div class="btn-row">
+      <button class="btn btn-num" data-normal="0" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">Rnd</div><div class="lbl-main">0</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-num" data-normal="." onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">Ran#</div><div class="lbl-main">.</div><div class="lbl-alpha">RanInt</div></div>
+      </button>
+      <button class="btn btn-num" data-normal="×10^" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">π</div><div class="lbl-main">×10ˣ</div><div class="lbl-alpha">e</div></div>
+      </button>
+      <button class="btn btn-num" data-normal="Ans" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">DRG▶</div><div class="lbl-main">Ans</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-eq" onclick="pressEquals()">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">=</div><div class="lbl-alpha"></div></div>
+      </button>
+    </div>
+
+    <!-- Row 10: Memory row -->
+    <div class="btn-row">
+      <button class="btn btn-func" data-normal="MR" data-shift="MC" onclick="pressMR()">
+        <div class="btn-labels"><div class="lbl-shift">MC</div><div class="lbl-main">MR</div><div class="lbl-alpha">M</div></div>
+      </button>
+      <button class="btn btn-func" data-normal="M+" onclick="pressM('+')">
+        <div class="btn-labels"><div class="lbl-shift">M-</div><div class="lbl-main">M+</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-func" data-normal="(" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift">STO</div><div class="lbl-main">(</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-func" data-normal=")" onclick="pressKey(this)">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">)</div><div class="lbl-alpha"></div></div>
+      </button>
+      <button class="btn btn-func" data-normal="S⇔D" onclick="pressStoD()">
+        <div class="btn-labels"><div class="lbl-shift"></div><div class="lbl-main">S⇔D</div><div class="lbl-alpha"></div></div>
+      </button>
+    </div>
+
+  </div><!-- end btn-grid -->
+</div><!-- end calculator -->
+<script src="script (1).js"></script>
+</body>
+</html>
